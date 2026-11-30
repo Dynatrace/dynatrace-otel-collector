@@ -43,6 +43,14 @@
     },
     {
       "matchPackageNames": [
+        "sigstore/cosign",
+        "github.com/sigstore/cosign/v3",
+        "github.com/sigstore/cosign/**"
+      ],
+      "groupName": "cosign"
+    },
+    {
+      "matchPackageNames": [
         "goreleaser-pro",
         "goreleaser/goreleaser-pro",
         "github.com/goreleaser/goreleaser-pro/v2",

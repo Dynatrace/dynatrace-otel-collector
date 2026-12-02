@@ -11,10 +11,10 @@ import (
 )
 
 // technology describes a third-party technology scraped through the shared
-// collector stack. Its monitor manifest lives in
+// collector stack. Its monitor template lives in
 // config_examples/prometheus-large-scale/monitor-examples/<kind>-<name>.yaml
-// (e.g. podmonitor-coredns.yaml) and is applied by testdata/scripts/setup.sh
-// together with the ScrapeConfig.
+// (e.g. podmonitor-coredns.yaml). testdata/scripts/setup.sh fills its
+// placeholders with envsubst and applies it; teardown.sh deletes it.
 type technology struct {
 	name string
 	// metric proves that scraping works end to end.
@@ -22,8 +22,8 @@ type technology struct {
 }
 
 // technologies are run as subtests against the shared collector stack.
-// Adding a technology: add its manifest to monitor-examples/ (setup.sh applies
-// all of them) and add an entry here.
+// Adding a technology: add its template to monitor-examples/, an envsubst
+// block to setup.sh, a delete to teardown.sh and an entry here.
 var technologies = []technology{
 	{name: "coredns", metric: "coredns_build_info"},
 }

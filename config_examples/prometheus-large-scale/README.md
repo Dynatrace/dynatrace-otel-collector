@@ -9,7 +9,7 @@ Tiered OTel Collector setup for scraping Prometheus targets at scale and shippin
 - **Target Allocator** (`allocator.values.yaml`): distributes scrape targets across tier 1 replicas (consistent-hashing).
 - **Selfmon Scraper** (`selfmon-scraper.yaml`): scrapes collector/allocator self-metrics direct to Dynatrace.
 - **ScrapeConfig** (`scrapeconfig.yaml`): example Prometheus Operator `ScrapeConfig` CR consumed by TA.
-- **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): example `PodMonitor` CR that scrapes the CoreDNS pods in `kube-system`.
+- **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): `PodMonitor` template that scrapes the CoreDNS pods. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway, sink, allocator.
 
 ## Deploy
@@ -19,10 +19,33 @@ Set `NAMESPACE` and apply RBAC + ScrapeConfig, then install Helm charts. The clu
 ```sh
 kubectl apply -f rbac.yaml
 kubectl apply -f scrapeconfig.yaml
-kubectl apply -f monitor-examples/podmonitor-coredns.yaml
 
 helm install otel-allocator open-telemetry/opentelemetry-target-allocator -f allocator.values.yaml
 helm install otel-scraper   open-telemetry/opentelemetry-collector       -f tier1-scraper.values.yaml
 helm install otel-gateway   open-telemetry/opentelemetry-collector       -f tier2-gateway.values.yaml
 helm install otel-selfmon   open-telemetry/opentelemetry-collector       -f selfmon-scraper.yaml
 ```
+
+## Monitor templates
+
+The files in `monitor-examples/` are templates with `${KEY}` placeholders. Replace the placeholders before you apply a template:
+
+| Placeholder | Meaning | CoreDNS default |
+|---|---|---|
+| `${MONITOR_NAME}` | Name of the monitor resource | `coredns-monitor` |
+| `${NAMESPACE}` | Namespace of the workload. The monitor is created there and selects pods there. This is not the collector namespace | `kube-system` |
+| `${POD_SELECTOR}` | One `label: value` line that selects the workload's pods | `k8s-app: kube-dns` |
+| `${ENDPOINT_PORT}` | Name of the container port that serves the metrics | `metrics` |
+| `${ENDPOINT_PATH}` | Metrics path | `/metrics` |
+| `${ENDPOINT_SCHEME}` | `http` or `https` | `http` |
+
+For example, with `envsubst`:
+
+```sh
+MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR='k8s-app: kube-dns' \
+ENDPOINT_PORT=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+  envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+  < monitor-examples/podmonitor-coredns.yaml | kubectl apply -f -
+```
+
+The Target Allocator picks up monitors in all namespaces that have the label `prometheus.dynatrace.com: "true"`.

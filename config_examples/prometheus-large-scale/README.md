@@ -26,6 +26,8 @@ helm install otel-gateway   open-telemetry/opentelemetry-collector       -f tier
 helm install otel-selfmon   open-telemetry/opentelemetry-collector       -f selfmon-scraper.yaml
 ```
 
+To scrape CoreDNS or other workloads, fill in and apply a monitor template, see [Monitor templates](#monitor-templates).
+
 ## Monitor templates
 
 The files in `monitor-examples/` are templates with `${KEY}` placeholders. Replace the placeholders before you apply a template:

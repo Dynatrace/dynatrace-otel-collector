@@ -3,7 +3,7 @@ module github.com/Dynatrace/dynatrace-otel-collector/internal/renderworkloads
 go 1.27.4
 
 require (
-	k8s.io/apimachinery v0.37.2
+	k8s.io/apimachinery v0.37.3
 	sigs.k8s.io/yaml v1.6.0
 )
 

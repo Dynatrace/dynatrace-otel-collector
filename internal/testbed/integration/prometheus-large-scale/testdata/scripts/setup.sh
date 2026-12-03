@@ -67,8 +67,8 @@ MONITOR_DIR="${CONFIG_DIR}/monitor-examples"
 
 # CoreDNS is preinstalled in kind.
 MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
-ENDPOINT_PORT=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
-    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
     < "${MONITOR_DIR}/podmonitor-coredns.yaml" | kubectl apply -f -
 
 # --- Helm repos ------------------------------------------------------------

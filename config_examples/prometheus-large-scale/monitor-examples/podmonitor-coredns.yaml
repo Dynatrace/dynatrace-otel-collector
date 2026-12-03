@@ -8,9 +8,8 @@
 # ${POD_SELECTOR_KEY}    Key and value of one label that selects the CoreDNS pods, taken
 # ${POD_SELECTOR_VALUE}  from the pod template labels of the CoreDNS Deployment. Pick a label
 #                        that doesn't change between versions, e.g. "k8s-app" and "kube-dns".
-# ${ENDPOINT_PORT}       Name of the container port serving metrics, e.g. "metrics" (port 9153
-#                        in the default CoreDNS Deployment). The "port" field only takes a port
-#                        name, not a number.
+# ${ENDPOINT_PORT_NAME}  Name of the container port serving metrics, e.g. "metrics" (port 9153
+#                        in the default CoreDNS Deployment). Port numbers are not accepted.
 # ${ENDPOINT_PATH}       Path of the metrics endpoint, usually "/metrics".
 # ${ENDPOINT_SCHEME}     "http" or "https", usually "http".
 apiVersion: monitoring.coreos.com/v1
@@ -27,7 +26,7 @@ spec:
   namespaceSelector:
     matchNames: ["${NAMESPACE}"]
   podMetricsEndpoints:
-    - port: "${ENDPOINT_PORT}"
+    - port: "${ENDPOINT_PORT_NAME}"
       path: "${ENDPOINT_PATH}"
       scheme: "${ENDPOINT_SCHEME}"
       metricRelabelings:

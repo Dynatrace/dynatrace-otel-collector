@@ -28,8 +28,8 @@ spec:
     matchNames: ["${NAMESPACE}"]
   podMetricsEndpoints:
     - port: "${ENDPOINT_PORT}"
-      path: ${ENDPOINT_PATH}
-      scheme: ${ENDPOINT_SCHEME}
+      path: "${ENDPOINT_PATH}"
+      scheme: "${ENDPOINT_SCHEME}"
       metricRelabelings:
         - sourceLabels: [__name__]
           action: keep

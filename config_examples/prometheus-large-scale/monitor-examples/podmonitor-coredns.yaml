@@ -1,21 +1,34 @@
 ---
+# PodMonitor template for CoreDNS.
+# Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
+#
+# ${MONITOR_NAME}        Name of this PodMonitor, e.g. "coredns-monitor".
+# ${NAMESPACE}           Namespace of the CoreDNS pods, usually "kube-system". The monitor
+#                        is created there and only selects pods in that namespace.
+# ${POD_SELECTOR_KEY}    Key and value of one label that selects the CoreDNS pods, taken
+# ${POD_SELECTOR_VALUE}  from the pod template labels of the CoreDNS Deployment. Pick a label
+#                        that doesn't change between versions, e.g. "k8s-app" and "kube-dns".
+# ${ENDPOINT_PORT_NAME}  Name of the container port serving metrics, e.g. "metrics" (port 9153
+#                        in the default CoreDNS Deployment). Port numbers are not accepted.
+# ${ENDPOINT_PATH}       Path of the metrics endpoint, usually "/metrics".
+# ${ENDPOINT_SCHEME}     "http" or "https", usually "http".
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
-  name: coredns-monitor
-  namespace: ${NAMESPACE}
+  name: "${MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
   labels:
     prometheus.dynatrace.com: "true"
 spec:
   selector:
     matchLabels:
-      k8s-app: kube-dns
+      "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"
   namespaceSelector:
-    matchNames: ["kube-system"]
+    matchNames: ["${NAMESPACE}"]
   podMetricsEndpoints:
-    - port: metrics
-      path: /metrics
-      scheme: http
+    - port: "${ENDPOINT_PORT_NAME}"
+      path: "${ENDPOINT_PATH}"
+      scheme: "${ENDPOINT_SCHEME}"
       metricRelabelings:
         - sourceLabels: [__name__]
           action: keep

@@ -355,7 +355,7 @@ resources:
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
                 - attributes:
-                    config: podMonitor/otel-ta/coredns-monitor/0
+                    config: podMonitor/kube-system/coredns-monitor/0
                     k8s_namespace_name: otel-ta
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
@@ -574,7 +574,7 @@ resources:
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
                 - attributes:
-                    config: podMonitor/otel-ta/coredns-monitor/0
+                    config: podMonitor/kube-system/coredns-monitor/0
                     k8s_namespace_name: otel-ta
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
@@ -786,7 +786,7 @@ resources:
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
                 - attributes:
-                    job_name: podMonitor/otel-ta/coredns-monitor/0
+                    job_name: podMonitor/kube-system/coredns-monitor/0
                     k8s_namespace_name: otel-ta
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
@@ -807,7 +807,7 @@ resources:
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'
                 - attributes:
-                    job_name: podMonitor/otel-ta/coredns-monitor/0
+                    job_name: podMonitor/kube-system/coredns-monitor/0
                     k8s_namespace_name: otel-ta
                     k8s_pod_ip: '*'
                     k8s_pod_name: '*'

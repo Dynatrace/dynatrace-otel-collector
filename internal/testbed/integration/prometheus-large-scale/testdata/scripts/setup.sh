@@ -7,7 +7,7 @@ set -euo pipefail
 NAMESPACE="${NAMESPACE:-otel-ta}"
 HOST="${HOST:-localhost}"
 CONTAINER_REGISTRY="${CONTAINER_REGISTRY:-}"
-CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/config_examples/prometheus-large-scale}"
+CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd)/config_examples/prometheus-large-scale}"
 HELM_OVERRIDE_DIR="${HELM_OVERRIDE_DIR:-}"
 CLUSTER_NAME="${CLUSTER_NAME:-tiered-otelcol-ta-test}"
 SELFMON_SCRAPER_HTTP_PORT="${SELFMON_SCRAPER_HTTP_PORT:-4328}"
@@ -56,11 +56,20 @@ kubectl create secret generic selfmon-credentials \
 # --- RBAC ------------------------------------------------------------------
 sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${CONFIG_DIR}/rbac.yaml" | kubectl apply -f -
 
-# --- Scrape CRs (ScrapeConfig + technology PodMonitors/ServiceMonitors) ----
-for f in "${CONFIG_DIR}/scrapeconfig.yaml" "${CONFIG_DIR}"/monitor-examples/*.yaml; do
-    [[ -e "${f}" ]] || continue
-    sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${f}" | kubectl apply -f -
-done
+# --- ScrapeConfig ----------------------------------------------------------
+sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${CONFIG_DIR}/scrapeconfig.yaml" | kubectl apply -f -
+
+# --- Technology PodMonitors/ServiceMonitors --------------------------------
+# The monitor examples are templates. Fill their placeholders with the values
+# for this cluster; ${NAMESPACE} there is the workload's namespace, where the
+# monitor is created. Delete each monitor in teardown.sh.
+MONITOR_DIR="${CONFIG_DIR}/monitor-examples"
+
+# CoreDNS is preinstalled in kind.
+MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+    < "${MONITOR_DIR}/podmonitor-coredns.yaml" | kubectl apply -f -
 
 # --- Helm repos ------------------------------------------------------------
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts

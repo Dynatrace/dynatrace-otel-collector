@@ -7,7 +7,7 @@ change_type: enhancement
 component: config_examples/prometheus-large-scale
 
 # A brief description of the change.  Surround your text with quotes ("") if it needs to start with a backtick (`).
-note: Add a CoreDNS `PodMonitor` example that scrapes the CoreDNS pods in `kube-system` with the prometheus-large-scale setup
+note: Add a CoreDNS `PodMonitor` template with `${NAMESPACE}`, `${POD_SELECTOR_KEY}` and other placeholders for the prometheus-large-scale setup
 
 # Mandatory: One or more tracking issues related to the change. You can use the PR number here if no issue exists.
 issues: [1351]

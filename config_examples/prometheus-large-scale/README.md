@@ -34,7 +34,8 @@ The files in `monitor-examples/` are templates with `${KEY}` placeholders. Repla
 |---|---|---|
 | `${MONITOR_NAME}` | Name of the monitor resource | `coredns-monitor` |
 | `${NAMESPACE}` | Namespace of the workload. The monitor is created there and selects pods there. This is not the collector namespace | `kube-system` |
-| `${POD_SELECTOR}` | One `label: value` line that selects the workload's pods | `k8s-app: kube-dns` |
+| `${POD_SELECTOR_KEY}` | Key of a label that selects the workload's pods | `k8s-app` |
+| `${POD_SELECTOR_VALUE}` | Value of that label | `kube-dns` |
 | `${ENDPOINT_PORT}` | Name of the container port that serves the metrics | `metrics` |
 | `${ENDPOINT_PATH}` | Metrics path | `/metrics` |
 | `${ENDPOINT_SCHEME}` | `http` or `https` | `http` |
@@ -42,9 +43,9 @@ The files in `monitor-examples/` are templates with `${KEY}` placeholders. Repla
 For example, with `envsubst`:
 
 ```sh
-MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR='k8s-app: kube-dns' \
+MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
 ENDPOINT_PORT=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
-  envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+  envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
   < monitor-examples/podmonitor-coredns.yaml | kubectl apply -f -
 ```
 

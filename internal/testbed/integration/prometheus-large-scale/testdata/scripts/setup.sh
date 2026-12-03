@@ -66,9 +66,9 @@ sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${CONFIG_DIR}/scrapeconfig.yaml" | kubectl
 MONITOR_DIR="${CONFIG_DIR}/monitor-examples"
 
 # CoreDNS is preinstalled in kind.
-MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR='k8s-app: kube-dns' \
+MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
 ENDPOINT_PORT=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
-    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
     < "${MONITOR_DIR}/podmonitor-coredns.yaml" | kubectl apply -f -
 
 # --- Helm repos ------------------------------------------------------------

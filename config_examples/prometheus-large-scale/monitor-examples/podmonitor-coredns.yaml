@@ -2,17 +2,17 @@
 # PodMonitor template for CoreDNS.
 # Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
 #
-# ${MONITOR_NAME}     Name of this PodMonitor, e.g. "coredns-monitor".
-# ${NAMESPACE}        Namespace of the CoreDNS pods, usually "kube-system". The monitor is
-#                     created there and only selects pods in that namespace.
-# ${POD_SELECTOR}     Labels that select the CoreDNS pods, as "key: value", taken from the
-#                     pod template labels of the CoreDNS Deployment. Leave out labels that
-#                     change between versions. e.g. "k8s-app: kube-dns". Put each further
-#                     label on its own line, indented like the first.
-# ${ENDPOINT_PORT}    Name (preferred) or number of the container port serving metrics,
-#                     e.g. "metrics" (port 9153 in the default CoreDNS Deployment).
-# ${ENDPOINT_PATH}    Path of the metrics endpoint, usually "/metrics".
-# ${ENDPOINT_SCHEME}  "http" or "https", usually "http".
+# ${MONITOR_NAME}        Name of this PodMonitor, e.g. "coredns-monitor".
+# ${NAMESPACE}           Namespace of the CoreDNS pods, usually "kube-system". The monitor
+#                        is created there and only selects pods in that namespace.
+# ${POD_SELECTOR_KEY}    Key and value of one label that selects the CoreDNS pods, taken
+# ${POD_SELECTOR_VALUE}  from the pod template labels of the CoreDNS Deployment. Pick a label
+#                        that doesn't change between versions, e.g. "k8s-app" and "kube-dns".
+# ${ENDPOINT_PORT}       Name of the container port serving metrics, e.g. "metrics" (port 9153
+#                        in the default CoreDNS Deployment). The "port" field only takes a port
+#                        name, not a number.
+# ${ENDPOINT_PATH}       Path of the metrics endpoint, usually "/metrics".
+# ${ENDPOINT_SCHEME}     "http" or "https", usually "http".
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
@@ -23,7 +23,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      ${POD_SELECTOR}
+      "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"
   namespaceSelector:
     matchNames: ["${NAMESPACE}"]
   podMetricsEndpoints:

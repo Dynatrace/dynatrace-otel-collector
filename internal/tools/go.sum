@@ -747,8 +747,8 @@ go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/build-tools/chloggen v0.31.0 h1:t1RtrLK5W0czG3sP05gdDVi0SVV5/CnDyFUPFnq/tUo=
 go.opentelemetry.io/build-tools/chloggen v0.31.0/go.mod h1:wsDnhTTZMeA1GlCAkVFVc7X+eDqKyFyRaWrqSL0S8l0=
-go.opentelemetry.io/collector/cmd/builder v0.165.0 h1:UKsS/BX+7hEP1MwjHYTPB8yB7z0LSVAC5BTlrSKgpY0=
-go.opentelemetry.io/collector/cmd/builder v0.165.0/go.mod h1:6InvBAKSGzyIfFzNca4NqL1VMdXUkEZYtzI74wrYCI4=
+go.opentelemetry.io/collector/cmd/builder v0.166.0 h1:cjfcCoeF0qcYRW2b5/cfVQsTGZUXjfUgSyodHiUVEsQ=
+go.opentelemetry.io/collector/cmd/builder v0.166.0/go.mod h1:CnAWiy8Ci+3WY7QKQb0tTsn/EoDjjy0323PSU9ytU+Q=
 go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0 h1:Tq+E65HaNbZTeqcLw6QUhsV+/EIWdkfUH2CQzcrlE5M=
 go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0/go.mod h1:A+EVhDakAj1waJBPhmTszZaSr08ww8MRRKy1nB1rqck=
 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 h1:LxwW/9ctSCv+QkE/cLR7M91ZIkXNMqJtEMi1vCw9U8s=

@@ -94,8 +94,7 @@ counters (`UNSUPPORTED_METRIC_TYPE_MONOTONIC_CUMULATIVE_SUM`).
 
 The Target Allocator takes its attributes through `OTEL_SERVICE_NAME` +
 `OTEL_RESOURCE_ATTRIBUTES` instead of a `resource` block. `resource.WithFromEnv()` is applied last
-in the TA, so those env vars win on conflict. The TA does not report `service.version` itself, so
-the example sets it in `OTEL_RESOURCE_ATTRIBUTES`. Renovate bumps it together with the image tag.
+in the TA, so those env vars win on conflict. The TA sets `service.version` from its build version.
 
 ## Two endpoint conventions — do not mix them up
 
@@ -111,8 +110,10 @@ TA headers are a **name/value list**; collector headers are a **map**.
 OTLP self-telemetry landed upstream in **v0.157.0** ([open-telemetry/opentelemetry-operator#5294](https://github.com/open-telemetry/opentelemetry-operator/pull/5294)).
 
 The example uses the Dynatrace Target Allocator image
-(`ghcr.io/dynatrace/otel-target-allocator/target-allocator`, 0.11.0 or later). Any Target
-Allocator built from upstream **v0.157.0** or later works.
+(`ghcr.io/dynatrace/otel-target-allocator/target-allocator`, 0.12.0 or later). Any Target
+Allocator built from upstream **v0.157.0** or later works. `service.version` on the TA self-telemetry
+needs Dynatrace Target Allocator 0.12.0 or an upstream build that includes
+[open-telemetry/opentelemetry-operator#6016](https://github.com/open-telemetry/opentelemetry-operator/pull/6016).
 
 ## Limitations
 

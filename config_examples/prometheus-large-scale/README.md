@@ -15,7 +15,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 
 | Role | K8s object | Name | Operator name shape |
 |---|---|---|---|
-| Target Allocator | Deployment | `dtp-prometheus-allocator-ta` | `<cr-name>-prometheus-allocator` |
+| Target Allocator | Deployment | `dtp-prometheus-allocator-ta` | `<cr-name>-allocator` |
 | Scraper (tier 1) | Deployment | `dtp-scraper` | `<cr-name>-scraper` |
 | Gateway (tier 2) | StatefulSet | `dtp-gateway` | `<cr-name>-gateway` |
 

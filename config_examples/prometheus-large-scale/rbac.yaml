@@ -19,35 +19,15 @@ metadata:
   name: dtp-otel-allocator
   namespace: ${NAMESPACE}
 ---
-# Scraper (tier 1): k8s resolver for loadbalancing exporter
+# Scraper (tier 1): k8s resolver for loadbalancing exporter (watches EndpointSlices)
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
   name: dtp-otel-scraper
 rules:
-  - apiGroups: [""]
-    resources:
-      - pods
-      - endpoints
-      - services
-      - namespaces
-      - nodes
-    verbs: [get, list, watch]
   - apiGroups: [discovery.k8s.io]
     resources:
       - endpointslices
-    verbs: [get, list, watch]
-  - apiGroups: [apps]
-    resources:
-      - replicasets
-      - deployments
-      - statefulsets
-      - daemonsets
-    verbs: [get, list, watch]
-  - apiGroups: [batch]
-    resources:
-      - jobs
-      - cronjobs
     verbs: [get, list, watch]
 ---
 # Gateway (tier 2): k8s_attributes processor

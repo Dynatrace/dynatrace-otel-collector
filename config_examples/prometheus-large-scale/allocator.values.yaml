@@ -10,7 +10,7 @@ targetAllocator:
   image:
     repository: ghcr.io/dynatrace/otel-target-allocator/target-allocator
     # renovate: datasource=docker depName=ghcr.io/dynatrace/otel-target-allocator/target-allocator
-    tag: 0.11.0@sha256:ead7f32d9ce98140cb31ec58217e0813ae18e0a620383ba8d67cf2a8e16411d7
+    tag: 0.12.0@sha256:cf08b584c716ca09c962a68bbad646d3d8fdef9c0fd505e9b0fe132b053a54ec
   serviceAccount:
     create: false
     name: "tiered-otel-allocator"

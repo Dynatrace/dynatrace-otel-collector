@@ -70,3 +70,4 @@ providers:
 
 replaces:
   - github.com/Dynatrace/dynatrace-otel-collector/internal/confmap/provider/eecprovider => ../internal/confmap/provider/eecprovider
+  - github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl => ../internal/pkg/ottl

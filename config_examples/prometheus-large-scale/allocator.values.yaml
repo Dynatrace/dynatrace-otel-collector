@@ -1,10 +1,12 @@
 # Target Allocator: distributes Prometheus scrape targets across the tier 1 scraper replicas
 # (consistent-hashing) and pushes its own self-telemetry over OTLP directly to Dynatrace.
 #
-#   envsubst '${CLUSTER_NAME}' < allocator.values.yaml | \
 #   helm install dtp-allocator open-telemetry/opentelemetry-target-allocator \
-#     --namespace <namespace> -f - \
+#     --namespace <namespace> -f allocator.values.yaml \
+#     --set global.clusterName=<your-cluster> \
 #     --set targetAllocator.config.collector_namespace=<namespace>
+#
+# Requires opentelemetry-target-allocator chart 0.165.1 or later (templated extraEnvs).
 #
 # OTLP self-telemetry requires a Target Allocator built from upstream
 # opentelemetry-operator v0.157.0 or later (open-telemetry/opentelemetry-operator#5294).
@@ -13,6 +15,10 @@
 fullnameOverride: "dtp-prometheus-allocator"
 
 replicaCount: 2
+
+global:
+  # Intentionally empty, set it at install time: --set global.clusterName=<your-cluster>
+  clusterName: ""
 
 targetAllocator:
   image:
@@ -50,10 +56,8 @@ targetAllocator:
         fieldRef:
           fieldPath: spec.nodeName
     # Static, deploy-time. Operator source: DynaKube.Status.KubernetesClusterName.
-    # The Target Allocator chart does not template extraEnvs (no global.clusterName), so
-    # substitute it before install: envsubst '${CLUSTER_NAME}' < allocator.values.yaml
     - name: K8S_CLUSTER_NAME
-      value: "${CLUSTER_NAME}"
+      value: "{{ .Values.global.clusterName }}"
     # Static, deploy-time. Operator source: the Deployment name the TA reconciler computes.
     - name: K8S_WORKLOAD_NAME
       value: "dtp-prometheus-allocator-ta"  # TA chart appends -ta to fullnameOverride

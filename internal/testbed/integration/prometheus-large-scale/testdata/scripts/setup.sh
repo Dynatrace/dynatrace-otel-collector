@@ -82,16 +82,15 @@ helm repo update
 
 # --- Target Allocator ------------------------------------------------------
 echo "Installing Target Allocator..."
-# The Target Allocator chart does not template extraEnvs: substitute the cluster name.
-sed "s|\${CLUSTER_NAME}|${CLUSTER_NAME}|g" "${CONFIG_DIR}/allocator.values.yaml" > "${TMPDIR}/allocator.values.yaml"
 ALLOCATOR_HELM_ARGS=()
 if [[ -f "${TMPDIR}/allocator-override.yaml" ]]; then
     ALLOCATOR_HELM_ARGS+=(-f "${TMPDIR}/allocator-override.yaml")
 fi
 helm upgrade --install dtp-allocator open-telemetry/opentelemetry-target-allocator \
     --namespace "${NAMESPACE}" \
-    -f "${TMPDIR}/allocator.values.yaml" \
+    -f "${CONFIG_DIR}/allocator.values.yaml" \
     "${ALLOCATOR_HELM_ARGS[@]+"${ALLOCATOR_HELM_ARGS[@]}"}" \
+    --set "global.clusterName=${CLUSTER_NAME}" \
     --set "targetAllocator.config.collector_namespace=${NAMESPACE}" \
     --set "replicaCount=1" \
     --wait --timeout 180s

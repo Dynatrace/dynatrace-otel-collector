@@ -52,3 +52,5 @@ ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
 ```
 
 The Target Allocator picks up monitors in all namespaces that have the label `prometheus.dynatrace.com: "true"`.
+
+The templates scrape Prometheus native histograms (`scrapeNativeHistograms`, `scrapeProtocols`). They arrive as exponential histograms; targets without native histograms fall back to classic ones. These fields need Prometheus Operator CRDs v0.88 or later. Older CRDs reject or drop them.

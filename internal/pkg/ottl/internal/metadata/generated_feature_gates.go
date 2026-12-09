@@ -14,6 +14,15 @@ var OttlFunctionsEnableLambdaFeatureGate = featuregate.GlobalRegistry().MustRegi
 	featuregate.WithRegisterFromVersion("v0.155.0"),
 )
 
+var OttlSetAllowNilFeatureGate = featuregate.GlobalRegistry().MustRegister(
+	"ottl.set.allowNil",
+	featuregate.StageBeta,
+	featuregate.WithRegisterDescription("When enabled, the set function passes nil values directly to the target."),
+	featuregate.WithRegisterReferenceURL("https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/49741"),
+	featuregate.WithRegisterFromVersion("v0.158.0"),
+	featuregate.WithRegisterToVersion("v1.0.0"),
+)
+
 var PkgOttlEnableDynamicMapKeysFeatureGate = featuregate.GlobalRegistry().MustRegister(
 	"pkg.ottl.enableDynamicMapKeys",
 	featuregate.StageAlpha,

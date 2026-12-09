@@ -3,7 +3,7 @@ dist:
   name: dynatrace-otel-collector
   description: Dynatrace distribution of the OpenTelemetry Collector
   output_path: ./build
-  version: 0.58.2
+  version: 0.58.3
 
 receivers:
   - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v0.162.0
@@ -70,3 +70,6 @@ providers:
 replaces:
   - github.com/Dynatrace/dynatrace-otel-collector/internal/confmap/provider/eecprovider => ../internal/confmap/provider/eecprovider
   - github.com/open-telemetry/opentelemetry-collector-contrib/pkg/ottl => ../internal/pkg/ottl
+  - go.opentelemetry.io/collector/config/confighttp => ../internal/pkg/collector/confighttp
+  - go.opentelemetry.io/collector/config/configgrpc => ../internal/pkg/collector/configgrpc
+  - go.opentelemetry.io/collector/exporter/exporterhelper => ../internal/pkg/collector/exporterhelper

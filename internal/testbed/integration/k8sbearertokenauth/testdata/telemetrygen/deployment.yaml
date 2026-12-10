@@ -24,7 +24,7 @@ spec:
             - --duration=36000s
             - --rate=1
             - --otlp-attributes=service.name="test-{{ .DataType }}-deployment"
-          image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.166.0@sha256:991d61b8cd49382d912cbd9c58ba9759c6df8e7991ff8b5859ee5cc3cec433dc
+          image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.167.0@sha256:8225e72d80e3f065cfd3717486cbc43edcb47787f0363a4b2f0eca9ad05d4754
           imagePullPolicy: IfNotPresent
           name: telemetrygen
       restartPolicy: Always

@@ -1,6 +1,6 @@
 module testcommon
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/open-telemetry/opentelemetry-collector-contrib/pkg/xk8stest v0.166.0

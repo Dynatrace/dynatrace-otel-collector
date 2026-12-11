@@ -20,6 +20,12 @@ metadata:
   labels:
     prometheus.dynatrace.com: "true"
 spec:
+  # Native histograms need prometheus-operator CRDs >= v0.88; targets without native histograms fall back to classic ones.
+  scrapeNativeHistograms: true
+  scrapeClassicHistograms: false
+  scrapeProtocols:
+    - PrometheusProto
+    - OpenMetricsText1.0.0
   selector:
     matchLabels:
       "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"

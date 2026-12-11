@@ -27,8 +27,10 @@ echo "  Collector image: ${COLLECTOR_IMAGE}:${COLLECTOR_TAG}"
 kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
 
 # --- Prometheus Operator CRDs (needed for ScrapeConfig / TA) ---------------
+# >= v0.88 for the native histogram fields of the monitor templates; older
+# CRDs prune them.
 echo "Installing Prometheus Operator CRDs..."
-CRD_BASE="https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.82.2/example/prometheus-operator-crd"
+CRD_BASE="https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.94.2/example/prometheus-operator-crd"
 kubectl apply --server-side -f "${CRD_BASE}/monitoring.coreos.com_scrapeconfigs.yaml"
 kubectl apply --server-side -f "${CRD_BASE}/monitoring.coreos.com_servicemonitors.yaml"
 kubectl apply --server-side -f "${CRD_BASE}/monitoring.coreos.com_podmonitors.yaml"

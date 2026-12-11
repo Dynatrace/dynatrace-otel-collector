@@ -26,6 +26,8 @@ resources:
               monotonic: true
               datapoints:
                 - attributes:
+                    metric_type: exponential_histogram
+                - attributes:
                     metric_type: histogram
                 - attributes:
                     metric_type: sum
@@ -35,6 +37,9 @@ resources:
               temporality: delta
               monotonic: true
               datapoints:
+                - attributes:
+                    metric_type: exponential_histogram
+                    reason: initial
                 - attributes:
                     metric_type: histogram
                     reason: initial

@@ -35,7 +35,7 @@ autoscaling:
 image:
   repository: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector
   # renovate: datasource=docker depName=ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector
-  tag: 0.62.0@sha256:aa2f80611c297742b34b2e7594070c5048bdd133322aa72e9eb7ed5b895b8980
+  tag: 0.63.0@sha256:e9d8678b74a0553feee5204d79ecd2b12e6a317ba8b28c46d6a908dc58703ef7
 command:
   name: dynatrace-otel-collector
 

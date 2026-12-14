@@ -20,7 +20,7 @@ resources:
           metrics:
             - name: otelcol_processor_filter_datapoints.filtered
               type: sum
-              unit: "1"
+              unit: "{datapoint}"
               temporality: delta
               monotonic: true
               datapoints:
@@ -28,7 +28,7 @@ resources:
                     filter: filter
             - name: otelcol_processor_filter_logs.filtered
               type: sum
-              unit: "1"
+              unit: "{log}"
               temporality: delta
               monotonic: true
               datapoints:
@@ -36,7 +36,7 @@ resources:
                     filter: filter
             - name: otelcol_processor_filter_spans.filtered
               type: sum
-              unit: "1"
+              unit: "{span}"
               temporality: delta
               monotonic: true
               datapoints:
@@ -507,6 +507,15 @@ resources:
               temporality: delta
               datapoints:
                 - attributes:
+                    http.request.method: GET
+                    http.response.status_code: 200
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http
+                - attributes:
                     http.request.method: POST
                     http.response.status_code: 200
                     http.route: /v1/logs
@@ -539,6 +548,15 @@ resources:
               temporality: delta
               datapoints:
                 - attributes:
+                    http.request.method: GET
+                    http.response.status_code: 200
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http
+                - attributes:
                     http.request.method: POST
                     http.response.status_code: 200
                     http.route: /v1/logs
@@ -570,6 +588,15 @@ resources:
               unit: By
               temporality: delta
               datapoints:
+                - attributes:
+                    http.request.method: GET
+                    http.response.status_code: 200
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http
                 - attributes:
                     http.request.method: POST
                     http.response.status_code: 200

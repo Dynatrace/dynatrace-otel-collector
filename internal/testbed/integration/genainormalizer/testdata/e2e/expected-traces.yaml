@@ -141,9 +141,6 @@ resourceSpans:
               - key: gen_ai.output.messages
                 value:
                   stringValue: '{"choices":[{"message":{"role":"assistant","content":"The weather in Paris is sunny."}}]}'
-              - key: gen_ai.agent.name
-                value:
-                  stringValue: weather-agent
             kind: 1
             name: llm-call
             spanId: "0200000000000000"

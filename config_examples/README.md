@@ -41,7 +41,7 @@ so you can also see the data in your Dynatrace environment.
 Before running the samples, make sure you have the following environment variables set:
 
 - `DT_ENDPOINT`: The OTLP HTTP endpoint of your Dynatrace environment.
-  - Follow the guide: [Export to ActiveGate](https://docs.dynatrace.com/docs/shortlink/otel-getstarted-otlpexport#export-to-dt)
+  - Follow the guide: [Export to ActiveGate](https://docs.dynatrace.com/docs/shortlink/otel-getstarted-otlpexport#export-to-dynatrace)
     to see how to get the correct API URL for your environment
 - `DT_PLATFORM_TOKEN`: A Dynatrace [platform token](https://docs.dynatrace.com/docs/shortlink/platform-tokens) with the `openpipeline:logs:ingest`, `openpipeline:metrics:ingest` and `openpipeline:traces:ingest` scopes, depending on the signals you export.
 

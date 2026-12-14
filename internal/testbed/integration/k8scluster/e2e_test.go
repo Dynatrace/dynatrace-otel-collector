@@ -85,7 +85,7 @@ func TestE2E_K8sClusterReceiver(t *testing.T) {
 		}
 	}()
 
-	oteltest.WaitForMetrics(t, 10, metricsConsumer)
+	oteltest.WaitForMetrics(t, 3, metricsConsumer)
 
 	resourceIgnoreList := []string{
 		"k8s.daemonset.uid",

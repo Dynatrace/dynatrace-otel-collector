@@ -238,3 +238,42 @@ resources:
                     server.address: '*'
                     server.port: '*'
                     url.scheme: http
+            - name: http.server.request.body.size
+              type: histogram
+              temporality: delta
+              datapoints:
+                - attributes:
+                    http.request.method: GET
+                    http.response.status_code: "200"
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http
+            - name: http.server.request.duration
+              type: histogram
+              temporality: delta
+              datapoints:
+                - attributes:
+                    http.request.method: GET
+                    http.response.status_code: "200"
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http
+            - name: http.server.response.body.size
+              type: histogram
+              temporality: delta
+              datapoints:
+                - attributes:
+                    http.request.method: GET
+                    http.response.status_code: "200"
+                    http.route: /
+                    network.protocol.name: http
+                    network.protocol.version: "1.1"
+                    server.address: '*'
+                    server.port: '*'
+                    url.scheme: http

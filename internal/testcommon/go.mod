@@ -17,7 +17,7 @@ require (
 	go.opentelemetry.io/collector/pdata/xpdata v0.167.0
 	go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0
 	go.opentelemetry.io/collector/receiver/receivertest v0.167.0
-	google.golang.org/grpc v1.85.0
+	google.golang.org/grpc v1.86.0
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3

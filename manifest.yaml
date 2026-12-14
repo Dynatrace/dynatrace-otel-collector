@@ -3,7 +3,7 @@ dist:
   name: dynatrace-otel-collector
   description: Dynatrace distribution of the OpenTelemetry Collector
   output_path: ./build
-  version: 0.62.0
+  version: 0.63.0
 
 receivers:
   - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0

@@ -11,6 +11,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 - **Tier 2 — Gateway** (`tier2-gateway.values.yaml`): enriches metrics, exports to Dynatrace.
 - **ScrapeConfig** (`scrapeconfig.yaml`): example Prometheus Operator `ScrapeConfig` CR consumed by the Target Allocator.
 - **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): `PodMonitor` template that scrapes the CoreDNS pods. See [Monitor templates](#monitor-templates).
+- **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway and allocator.
 
 | Role | K8s object | Name | Operator name shape |

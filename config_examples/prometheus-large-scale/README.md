@@ -11,7 +11,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 - **Tier 2 — Gateway** (`tier2-gateway.values.yaml`): enriches metrics, exports to Dynatrace.
 - **ScrapeConfig** (`scrapeconfig.yaml`): example Prometheus Operator `ScrapeConfig` CR consumed by the Target Allocator.
 - **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): `PodMonitor` template that scrapes the CoreDNS pods. See [Monitor templates](#monitor-templates).
-- **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. See [Monitor templates](#monitor-templates).
+- **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. kube-proxy serves metrics on `127.0.0.1:10249` by default; set its `metricsBindAddress` to `0.0.0.0:10249` first, otherwise the targets are down. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway and allocator.
 
 | Role | K8s object | Name | Operator name shape |
@@ -47,29 +47,37 @@ helm install dtp-scraper open-telemetry/opentelemetry-collector --namespace "${N
   -f tier1-scraper.values.yaml --set global.clusterName="${CLUSTER_NAME}"
 ```
 
-To scrape CoreDNS or other workloads, fill in and apply a monitor template, see [Monitor templates](#monitor-templates).
+To scrape a workload, fill in and apply a monitor template, see [Monitor templates](#monitor-templates).
 
 ## Monitor templates
 
-The files in `monitor-examples/` are templates with `${KEY}` placeholders. Replace the placeholders before you apply a template:
+The files in `monitor-examples/` are templates with `${KEY}` placeholders. Each template lists the placeholders it uses in its header comment. Replace them before you apply the template:
 
-| Placeholder | Meaning | CoreDNS default |
-|---|---|---|
-| `${MONITOR_NAME}` | Name of the monitor resource | `coredns-monitor` |
-| `${NAMESPACE}` | Namespace of the workload. The monitor is created there and selects pods there. This is not the collector namespace | `kube-system` |
-| `${POD_SELECTOR_KEY}` | Key of a label that selects the workload's pods | `k8s-app` |
-| `${POD_SELECTOR_VALUE}` | Value of that label | `kube-dns` |
-| `${ENDPOINT_PORT_NAME}` | Name of the container port that serves the metrics | `metrics` |
-| `${ENDPOINT_PATH}` | Metrics path | `/metrics` |
-| `${ENDPOINT_SCHEME}` | `http` or `https` | `http` |
+| Placeholder | Meaning |
+|---|---|
+| `${MONITOR_NAME}` | Name of the monitor resource |
+| `${NAMESPACE}` | Namespace of the workload. The monitor is created there and selects pods there. This is not the collector namespace |
+| `${POD_SELECTOR_KEY}` | Key of a label that selects the workload's pods |
+| `${POD_SELECTOR_VALUE}` | Value of that label |
+| `${ENDPOINT_PORT_NAME}` | Name of the container port that serves the metrics |
+| `${ENDPOINT_PATH}` | Metrics path |
+| `${ENDPOINT_SCHEME}` | `http` or `https` |
 
-For example, with `envsubst`:
+For example, for CoreDNS with `envsubst`:
 
 ```sh
 MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
 ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
   envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
   < monitor-examples/podmonitor-coredns.yaml | kubectl apply -f -
+```
+
+For kube-proxy:
+
+```sh
+MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-proxy \
+  envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
+  < monitor-examples/podmonitor-kube-proxy.yaml | kubectl apply -f -
 ```
 
 The Target Allocator picks up monitors in all namespaces that have the label `prometheus.dynatrace.com: "true"`.

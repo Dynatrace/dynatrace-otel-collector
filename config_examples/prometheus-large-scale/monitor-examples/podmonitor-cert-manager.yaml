@@ -1,0 +1,126 @@
+---
+# PodMonitor templates for cert-manager: one for each workload (controller, webhook, cainjector).
+# Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
+#
+# ${NAMESPACE}   Namespace of the cert-manager pods, usually "cert-manager". The monitors
+#                are created there and only select pods in that namespace.
+#
+# Each workload has its own set of placeholders, prefixed with CONTROLLER_, WEBHOOK_ or
+# CAINJECTOR_. Examples are given for the controller; the webhook and cainjector are analogous.
+#
+# ${CONTROLLER_MONITOR_NAME}         Name of the PodMonitor, e.g. "cert-manager-monitor".
+# ${CONTROLLER_POD_SELECTOR_KEY}     Key and value of one label that selects the pods, taken from
+# ${CONTROLLER_POD_SELECTOR_VALUE}   the pod template labels of the Deployment. Pick a label that
+#                                    doesn't change between versions, e.g. "app.kubernetes.io/name"
+#                                    and "cert-manager" (webhook: "webhook", cainjector: "cainjector").
+# ${CONTROLLER_ENDPOINT_PORT_NAME}   Name of the container port serving metrics, e.g. "http-metrics"
+#                                    (port 9402 in the default Helm chart with prometheus.enabled=true).
+#                                    Port numbers are not accepted.
+# ${CONTROLLER_ENDPOINT_PATH}        Path of the metrics endpoint, usually "/metrics".
+# ${CONTROLLER_ENDPOINT_SCHEME}      "http" or "https", usually "http".
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${CONTROLLER_MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      "${CONTROLLER_POD_SELECTOR_KEY}": "${CONTROLLER_POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - port: "${CONTROLLER_ENDPOINT_PORT_NAME}"
+      path: "${CONTROLLER_ENDPOINT_PATH}"
+      scheme: "${CONTROLLER_ENDPOINT_SCHEME}"
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            certmanager_certificate_ready_status|\
+            certmanager_certificate_expiration_timestamp_seconds|\
+            certmanager_certificate_renewal_timestamp_seconds|\
+            certmanager_certificate_not_before_timestamp_seconds|\
+            certmanager_certificate_not_after_timestamp_seconds|\
+            certmanager_clusterissuer_ready_status|\
+            certmanager_issuer_ready_status|\
+            certmanager_certificate_challenge_status|\
+            certmanager_clock_time_seconds_gauge|\
+            certmanager_http_acme_client_request_count|\
+            certmanager_http_acme_client_request_duration_seconds|\
+            certmanager_http_venafi_client_request_duration_seconds|\
+            certmanager_venafi_oauth_token_requests_total|\
+            certmanager_venafi_oauth_token_request_duration_seconds(_bucket|_sum|_count)?|\
+            certmanager_controller_sync_call_count|\
+            certmanager_controller_sync_error_count"
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${WEBHOOK_MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      "${WEBHOOK_POD_SELECTOR_KEY}": "${WEBHOOK_POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - port: "${WEBHOOK_ENDPOINT_PORT_NAME}"
+      path: "${WEBHOOK_ENDPOINT_PATH}"
+      scheme: "${WEBHOOK_ENDPOINT_SCHEME}"
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            controller_runtime_reconcile_panics_total|\
+            controller_runtime_webhook_panics_total|\
+            controller_runtime_webhook_requests_total|\
+            controller_runtime_webhook_latency_seconds(_bucket|_sum|_count)?|\
+            controller_runtime_webhook_requests_in_flight|\
+            certwatcher_read_certificate_errors_total|\
+            certwatcher_read_certificate_total|\
+            rest_client_requests_total|\
+            workqueue_depth"
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${CAINJECTOR_MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  jobLabel: app.kubernetes.io/name
+  selector:
+    matchLabels:
+      "${CAINJECTOR_POD_SELECTOR_KEY}": "${CAINJECTOR_POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - port: "${CAINJECTOR_ENDPOINT_PORT_NAME}"
+      path: "${CAINJECTOR_ENDPOINT_PATH}"
+      scheme: "${CAINJECTOR_ENDPOINT_SCHEME}"
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            controller_runtime_reconcile_total|\
+            controller_runtime_reconcile_panics_total|\
+            controller_runtime_reconcile_errors_total|\
+            controller_runtime_terminal_reconcile_errors_total|\
+            leader_election_master_status|\
+            leader_election_slowpath_total|\
+            rest_client_requests_total|\
+            workqueue_depth"

@@ -5,6 +5,7 @@
 set -euo pipefail
 
 NAMESPACE="${NAMESPACE:-otel-ta}"
+CERT_MANAGER_NAMESPACE="cert-manager"
 
 echo "=== Tearing down prometheus-large-scale test ==="
 
@@ -16,6 +17,12 @@ helm uninstall dtp-allocator --namespace "${NAMESPACE}" 2>/dev/null || true
 # Delete the technology monitors created by setup.sh outside the test namespace
 kubectl delete podmonitor coredns-monitor -n kube-system --ignore-not-found 2>/dev/null || true
 kubectl delete podmonitor kube-proxy-monitor -n kube-system --ignore-not-found 2>/dev/null || true
+kubectl delete podmonitor cert-manager-monitor cert-manager-webhook-monitor cert-manager-cainjector-monitor \
+    -n "${CERT_MANAGER_NAMESPACE}" --ignore-not-found 2>/dev/null || true
+
+# Uninstall cert-manager (crds.keep=false removes its CRDs) and delete its namespace
+helm uninstall cert-manager --namespace "${CERT_MANAGER_NAMESPACE}" 2>/dev/null || true
+kubectl delete namespace "${CERT_MANAGER_NAMESPACE}" --ignore-not-found --wait=false 2>/dev/null || true
 
 # Delete avalanche namespace (removes all avalanche resources)
 kubectl delete namespace avalanche --ignore-not-found --wait=false 2>/dev/null || true

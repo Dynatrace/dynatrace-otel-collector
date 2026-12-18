@@ -46,7 +46,7 @@ func set[K any](target ottl.Setter[K], value ottl.Getter[K], fCtx ottl.FunctionC
 		if val == nil {
 			if !metadata.OttlSetAllowNilFeatureGate.IsEnabled() {
 				warnOnce.Do(func() {
-					fCtx.Set.Logger.Warn("The OTTL 'set' function silently ignored a nil value. This behavior is deprecated and will change in a future release. Enable the feature gate 'ottl.set.allowNil' to pass nil to the target.")
+					fCtx.Set.Logger.Warn("The OTTL 'set' function silently ignored a nil value. This is the default behavior in this build. Enable the feature gate with '--feature-gates=+ottl.set.allowNil' to pass nil to the target.")
 				})
 				return nil, nil
 			}

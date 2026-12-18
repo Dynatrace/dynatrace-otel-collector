@@ -414,8 +414,8 @@ func Test_e2e_editors(t *testing.T) {
 		},
 		{
 			statement: `set(attributes["test"], nil)`,
-			want: func(tCtx *ottllog.TransformContext) {
-				tCtx.GetLogRecord().Attributes().PutEmpty("test")
+			want: func(_ *ottllog.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
@@ -426,8 +426,8 @@ func Test_e2e_editors(t *testing.T) {
 		},
 		{
 			statement: `set(attributes["test"], attributes["unknown"])`,
-			want: func(tCtx *ottllog.TransformContext) {
-				tCtx.GetLogRecord().Attributes().PutEmpty("test")
+			want: func(_ *ottllog.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
@@ -1871,8 +1871,8 @@ func Test_e2e_ottl_features(t *testing.T) {
 		{
 			name:      "complex indexing not found",
 			statement: `set(attributes["test"], attributes["metadata"]["uid"])`,
-			want: func(tCtx *ottllog.TransformContext) {
-				tCtx.GetLogRecord().Attributes().PutEmpty("test")
+			want: func(_ *ottllog.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
@@ -3267,4 +3267,37 @@ func Test_e2e_dynamic_map_keys_feature_gate(t *testing.T) {
 		_, err := parser.ParseStatement(`set(attributes["test"], {ToUpperCase("key"): "value"})`)
 		require.NoError(t, err)
 	})
+}
+
+// Test_e2e_set_nil_allowNil_enabled covers the opt-in behavior (ottl.set.allowNil enabled),
+// where set() passes nil values through to the target. The default (disabled) behavior is
+// covered by the cases in the other e2e tests.
+func Test_e2e_set_nil_allowNil_enabled(t *testing.T) {
+	t.Cleanup(testutil.SetFeatureGateForTest(t, metadata.OttlSetAllowNilFeatureGate, true))
+
+	tests := []string{
+		`set(attributes["test"], nil)`,
+		`set(attributes["test"], attributes["unknown"])`,
+		`set(attributes["test"], attributes["metadata"]["uid"])`,
+	}
+
+	for _, statement := range tests {
+		t.Run(statement, func(t *testing.T) {
+			logStatements, err := parseStatementWithAndWithoutPathContext(statement)
+			require.NoError(t, err)
+
+			for _, stmt := range logStatements {
+				tCtx := constructLogTransformContext()
+				_, _, err = stmt.Execute(t.Context(), tCtx)
+				require.NoError(t, err)
+
+				exTCtx := constructLogTransformContext()
+				exTCtx.GetLogRecord().Attributes().PutEmpty("test")
+
+				require.NoError(t, plogtest.CompareResourceLogs(newResourceLogs(exTCtx), newResourceLogs(tCtx)))
+				tCtx.Close()
+				exTCtx.Close()
+			}
+		})
+	}
 }

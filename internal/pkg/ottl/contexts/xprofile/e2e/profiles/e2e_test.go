@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/collector/component/componenttest"
+	"go.opentelemetry.io/collector/featuregate"
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/pprofile"
 
@@ -270,14 +271,14 @@ func Test_e2e_editors(t *testing.T) {
 		},
 		{
 			statement: `set(attributes["test"], nil)`,
-			want: func(t *testing.T, tCtx *ottlprofile.TransformContext) {
-				putAttribute(t, tCtx.GetProfilesDictionary(), tCtx.GetProfile(), "test", pcommon.NewValueEmpty())
+			want: func(_ *testing.T, _ *ottlprofile.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
 			statement: `set(attributes["test"], attributes["unknown"])`,
-			want: func(t *testing.T, tCtx *ottlprofile.TransformContext) {
-				putAttribute(t, tCtx.GetProfilesDictionary(), tCtx.GetProfile(), "test", pcommon.NewValueEmpty())
+			want: func(_ *testing.T, _ *ottlprofile.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
@@ -1373,8 +1374,8 @@ func Test_e2e_ottl_features(t *testing.T) {
 		{
 			name:      "complex indexing not found",
 			statement: `set(attributes["test"], attributes["metadata"]["uid"])`,
-			want: func(t *testing.T, tCtx *ottlprofile.TransformContext) {
-				putAttribute(t, tCtx.GetProfilesDictionary(), tCtx.GetProfile(), "test", pcommon.NewValueEmpty())
+			want: func(_ *testing.T, _ *ottlprofile.TransformContext) {
+				// ottl.set.allowNil is disabled by default: nil values are ignored and the attribute is not set.
 			},
 		},
 		{
@@ -1818,4 +1819,43 @@ func findAttributeIndex(dic pprofile.ProfilesDictionary, table pprofile.KeyValue
 		}
 	}
 	return -1
+}
+
+// Test_e2e_set_nil_allowNil_enabled covers the opt-in behavior (ottl.set.allowNil enabled),
+// where set() passes nil values through to the target. The default (disabled) behavior is
+// covered by the cases in the other e2e tests.
+func Test_e2e_set_nil_allowNil_enabled(t *testing.T) {
+	const gateID = "ottl.set.allowNil"
+	require.NoError(t, featuregate.GlobalRegistry().Set(gateID, true))
+	t.Cleanup(func() {
+		require.NoError(t, featuregate.GlobalRegistry().Set(gateID, false))
+	})
+
+	tests := []string{
+		`set(attributes["test"], nil)`,
+		`set(attributes["test"], attributes["unknown"])`,
+		`set(attributes["test"], attributes["metadata"]["uid"])`,
+	}
+
+	for _, statement := range tests {
+		t.Run(statement, func(t *testing.T) {
+			statements, err := parseStatementWithAndWithoutPathContext(statement)
+			require.NoError(t, err)
+
+			for _, stmt := range statements {
+				validator, tCtx := newDictionaryValidator(constructProfileTransformContextEditors())
+				t.Cleanup(tCtx.Close)
+				_, _, err = stmt.Execute(t.Context(), tCtx)
+				require.NoError(t, err)
+				require.NoError(t, validator.validate())
+
+				exValidator, exTCtx := newDictionaryValidator(constructProfileTransformContextEditors())
+				defer exTCtx.Close()
+				putAttribute(t, exTCtx.GetProfilesDictionary(), exTCtx.GetProfile(), "test", pcommon.NewValueEmpty())
+				require.NoError(t, exValidator.validate())
+
+				require.NoError(t, pprofiletest.CompareResourceProfiles(exTCtx.GetProfilesDictionary(), tCtx.GetProfilesDictionary(), newResourceProfiles(exTCtx), newResourceProfiles(tCtx)))
+			}
+		})
+	}
 }

@@ -1,0 +1,15 @@
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: bug_fix
+
+# The name of the component, or a single word describing the area of concern, (e.g. filelogreceiver)
+component: pkg/ottl
+
+# A brief description of the change.  Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: "Disable the `ottl.set.allowNil` feature gate by default (now alpha) so the OTTL `set` function ignores nil values again."
+
+# Mandatory: One or more tracking issues related to the change. You can use the PR number here if no issue exists.
+issues: [1404]
+
+# (Optional) One or more lines of additional information to render under the primary note.
+subtext: |
+  To pass nil values to the target, enable the gate with `--feature-gates=+ottl.set.allowNil`.

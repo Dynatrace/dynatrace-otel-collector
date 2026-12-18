@@ -27,6 +27,7 @@ type technology struct {
 var technologies = []technology{
 	{name: "coredns", metric: "coredns_build_info"},
 	{name: "kube-proxy", metric: "kubeproxy_sync_proxy_rules_last_timestamp_seconds"},
+	{name: "ingress-nginx", metric: "nginx_ingress_controller_build_info"},
 }
 
 // testTechnology verifies that the technology's metric arrives at the gateway sink.

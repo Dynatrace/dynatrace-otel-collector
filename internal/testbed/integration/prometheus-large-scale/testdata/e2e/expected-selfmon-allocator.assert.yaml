@@ -58,6 +58,8 @@ resources:
                     job.name: podMonitor/kube-system/coredns-monitor/0
                 - attributes:
                     job.name: podMonitor/kube-system/kube-proxy-monitor/0
+                - attributes:
+                    job.name: podMonitor/ingress-nginx/ingress-nginx-monitor/0
             - name: opentelemetry_allocator_process_targets_duration_seconds
               type: histogram
               temporality: delta
@@ -70,6 +72,8 @@ resources:
                     job.name: podMonitor/kube-system/coredns-monitor/0
                 - attributes:
                     job.name: podMonitor/kube-system/kube-proxy-monitor/0
+                - attributes:
+                    job.name: podMonitor/ingress-nginx/ingress-nginx-monitor/0
             - name: opentelemetry_allocator_targets_per_collector
               type: gauge
               datapoints:

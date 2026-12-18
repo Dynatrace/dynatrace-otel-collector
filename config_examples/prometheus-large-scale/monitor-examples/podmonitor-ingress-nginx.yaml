@@ -1,0 +1,59 @@
+---
+# PodMonitor template for the Ingress-NGINX controller.
+# Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
+#
+# ${MONITOR_NAME}        Name of this PodMonitor, e.g. "ingress-nginx-monitor".
+# ${NAMESPACE}           Namespace of the controller pods, usually "ingress-nginx". The monitor
+#                        is created there and only selects pods in that namespace.
+# ${POD_SELECTOR_KEY}    Key and value of one label that selects the controller pods, taken
+# ${POD_SELECTOR_VALUE}  from the pod template labels of the controller Deployment/DaemonSet. Pick a
+#                        label that doesn't change between versions, e.g. "app.kubernetes.io/name"
+#                        and "ingress-nginx".
+# ${ENDPOINT_PORT_NAME}  Name of the container port serving metrics, e.g. "metrics" (port 10254 in
+#                        the Helm chart with controller.metrics.enabled=true). Port numbers are not accepted.
+# ${ENDPOINT_PATH}       Path of the metrics endpoint, usually "/metrics".
+# ${ENDPOINT_SCHEME}     "http" or "https", usually "http".
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  selector:
+    matchLabels:
+      "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - port: "${ENDPOINT_PORT_NAME}"
+      path: "${ENDPOINT_PATH}"
+      scheme: "${ENDPOINT_SCHEME}"
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            nginx_ingress_controller_requests|\
+            nginx_ingress_controller_request_duration_seconds(_bucket|_sum|_count)?|\
+            nginx_ingress_controller_response_duration_seconds(_bucket|_sum|_count)?|\
+            nginx_ingress_controller_request_size(_sum|_count)?|\
+            nginx_ingress_controller_response_size(_sum|_count)?|\
+            nginx_ingress_controller_nginx_process_connections|\
+            nginx_ingress_controller_nginx_process_connections_total|\
+            nginx_ingress_controller_nginx_process_num_procs|\
+            nginx_ingress_controller_config_last_reload_successful|\
+            nginx_ingress_controller_success|\
+            nginx_ingress_controller_errors|\
+            nginx_ingress_controller_check_errors|\
+            nginx_ingress_controller_build_info|\
+            nginx_ingress_controller_orphan_ingress|\
+            nginx_ingress_controller_ssl_expire_time_seconds|\
+            nginx_ingress_controller_leader_election_status|\
+            nginx_ingress_controller_admission_roundtrip_duration|\
+            nginx_ingress_controller_admission_tested_duration|\
+            nginx_ingress_controller_admission_render_duration|\
+            nginx_ingress_controller_admission_config_size|\
+            nginx_ingress_controller_admission_tested_ingresses|\
+            nginx_ingress_controller_admission_render_ingresses"

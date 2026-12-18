@@ -39,6 +39,7 @@ fi
 
 # --- namespaces -----------------------------------------------------------
 kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+kubectl create namespace ingress-nginx --dry-run=client -o yaml | kubectl apply -f -
 
 # --- Prometheus Operator CRDs (needed for ScrapeConfig / TA) ---------------
 echo "Installing Prometheus Operator CRDs..."
@@ -82,8 +83,15 @@ MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app P
     envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
     < "${MONITOR_DIR}/podmonitor-kube-proxy.yaml" | kubectl apply -f -
 
+# Ingress-NGINX is installed with Helm below (see "Ingress-NGINX").
+MONITOR_NAME=ingress-nginx-monitor NAMESPACE=ingress-nginx POD_SELECTOR_KEY=app.kubernetes.io/name POD_SELECTOR_VALUE=ingress-nginx \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+    < "${MONITOR_DIR}/podmonitor-ingress-nginx.yaml" | kubectl apply -f -
+
 # --- Helm repos ------------------------------------------------------------
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
 helm repo update
 
 # --- Target Allocator ------------------------------------------------------
@@ -140,6 +148,20 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "Deploying avalanche..."
 kubectl apply -f "${SCRIPT_DIR}/../avalanche.yaml"
 kubectl rollout status deployment/avalanche -n avalanche --timeout=120s
+
+# --- Ingress-NGINX ---------------------------------------------------------
+# Single small controller with its metrics port ("metrics", 10254) enabled.
+# ClusterIP, because kind has no LoadBalancer; no admission webhook, to skip
+# its certificate jobs.
+echo "Installing Ingress-NGINX..."
+helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+    --version 4.15.1 \
+    --namespace ingress-nginx \
+    --set "controller.replicaCount=1" \
+    --set "controller.metrics.enabled=true" \
+    --set "controller.service.type=ClusterIP" \
+    --set "controller.admissionWebhooks.enabled=false" \
+    --wait --timeout 180s
 
 # --- Prime event-driven metrics to prevent flaky test assertions -----------
 # Several self-monitoring metrics are delta monotonic counters that the OTEL SDK

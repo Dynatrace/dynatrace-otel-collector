@@ -220,3 +220,8 @@ func Test_SetFactory(t *testing.T) {
 		assert.ErrorContains(t, err, "SetFactory args must be of type *setArguments[K]")
 	})
 }
+
+func Test_set_allowNil_gate_disabled_by_default(t *testing.T) {
+	assert.Equal(t, featuregate.StageAlpha, metadata.OttlSetAllowNilFeatureGate.Stage())
+	assert.False(t, metadata.OttlSetAllowNilFeatureGate.IsEnabled())
+}

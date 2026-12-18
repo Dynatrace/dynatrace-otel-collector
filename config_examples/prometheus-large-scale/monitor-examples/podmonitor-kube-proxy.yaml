@@ -1,0 +1,63 @@
+---
+# PodMonitor template for kube-proxy.
+# Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
+#
+# ${MONITOR_NAME}        Name of this PodMonitor, e.g. "kube-proxy-monitor".
+# ${NAMESPACE}           Namespace of the kube-proxy pods, usually "kube-system". The monitor
+#                        is created there and only selects pods in that namespace.
+# ${POD_SELECTOR_KEY}    Key and value of one label that selects the kube-proxy pods, taken
+# ${POD_SELECTOR_VALUE}  from the pod template labels of the kube-proxy DaemonSet. Pick a label
+#                        that doesn't change between versions, e.g. "k8s-app" and "kube-proxy".
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  selector:
+    matchLabels:
+      "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - path: /metrics
+      scheme: http
+      interval: 1m
+      relabelings:
+        # kube-proxy runs with hostNetwork and declares no ports, so neither "port" nor "portNumber" can select
+        # the endpoint; the target address is rewritten to <pod-ip>:10249 instead.
+        # IPv4 pod IP -> <ip>:10249
+        - sourceLabels: [__meta_kubernetes_pod_ip]
+          regex: ([^:]+)
+          targetLabel: __address__
+          replacement: $1:10249
+          action: replace
+        # IPv6 pod IP (contains ":") -> [<ip>]:10249
+        - sourceLabels: [__meta_kubernetes_pod_ip]
+          regex: (.+:.+)
+          targetLabel: __address__
+          replacement: "[$1]:10249"
+          action: replace
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            kubeproxy_sync_proxy_rules_last_timestamp_seconds|\
+            kubeproxy_sync_proxy_rules_last_queued_timestamp_seconds|\
+            kubeproxy_sync_proxy_rules_iptables_restore_failures_total|\
+            kubeproxy_sync_proxy_rules_nftables_sync_failures_total|\
+            kubeproxy_sync_proxy_rules_winkernel_lb_create_failures_total|\
+            kubeproxy_sync_proxy_rules_winkernel_lb_update_failures_total|\
+            kubeproxy_sync_proxy_rules_winkernel_lb_delete_failures_total|\
+            kubeproxy_network_programming_duration_seconds(_bucket|_sum|_count)?|\
+            kubeproxy_sync_proxy_rules_duration_seconds(_bucket|_sum|_count)?|\
+            kubeproxy_sync_full_proxy_rules_duration_seconds(_bucket|_sum|_count)?|\
+            kubeproxy_sync_partial_proxy_rules_duration_seconds(_bucket|_sum|_count)?|\
+            kubeproxy_sync_proxy_rules_endpoint_changes_pending|\
+            kubeproxy_sync_proxy_rules_service_changes_pending|\
+            process_resident_memory_bytes|\
+            process_start_time_seconds|\
+            rest_client_requests_total"

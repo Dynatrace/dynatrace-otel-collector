@@ -26,6 +26,7 @@ type technology struct {
 // block to setup.sh, a delete to teardown.sh and an entry here.
 var technologies = []technology{
 	{name: "coredns", metric: "coredns_build_info"},
+	{name: "kube-proxy", metric: "kubeproxy_sync_proxy_rules_last_timestamp_seconds"},
 }
 
 // testTechnology verifies that the technology's metric arrives at the gateway sink.

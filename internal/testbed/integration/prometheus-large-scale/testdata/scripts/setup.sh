@@ -76,6 +76,12 @@ ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
     envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
     < "${MONITOR_DIR}/podmonitor-coredns.yaml" | kubectl apply -f -
 
+# kube-proxy is preinstalled in kind. The kind cluster config (.github/actions/create-cluster/multi-node.yaml)
+# sets metricsBindAddress to 0.0.0.0:10249, so its metrics are reachable on the pod IP.
+MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-proxy \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
+    < "${MONITOR_DIR}/podmonitor-kube-proxy.yaml" | kubectl apply -f -
+
 # --- Helm repos ------------------------------------------------------------
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
 helm repo update

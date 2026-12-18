@@ -3,6 +3,12 @@ apiVersion: kind.x-k8s.io/v1alpha4
 name: kind
 networking:
   ipFamily: ipv4
+# kube-proxy serves metrics on 127.0.0.1:10249 by default. It runs with hostNetwork, so bind the
+# metrics endpoint to all addresses to make it scrapeable on the pod IP. Required by the prometheus-large-scale e2e test.
+kubeadmConfigPatches:
+  - |
+    kind: KubeProxyConfiguration
+    metricsBindAddress: "0.0.0.0:10249"
 nodes:
   - role: control-plane
   - role: worker

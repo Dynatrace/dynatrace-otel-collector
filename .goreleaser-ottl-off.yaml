@@ -79,7 +79,9 @@ changelog:
   disable: true
 
 release:
-  draft: false
+  # Created as a draft (same as regular releases) so all assets are attached before it is published.
+  # Publish manually afterwards with: gh release edit <tag> --draft=false --prerelease --latest=false
+  draft: true
   prerelease: true
   make_latest: false
 # yaml-language-server: $schema=https://goreleaser.com/static/schema-pro.json

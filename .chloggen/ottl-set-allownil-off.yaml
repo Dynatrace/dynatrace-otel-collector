@@ -8,7 +8,7 @@ component: pkg/ottl
 note: "Disable the `ottl.set.allowNil` feature gate by default (now alpha) so the OTTL `set` function ignores nil values again."
 
 # Mandatory: One or more tracking issues related to the change. You can use the PR number here if no issue exists.
-issues: [1377]
+issues: [1404]
 
 # (Optional) One or more lines of additional information to render under the primary note.
 subtext: |

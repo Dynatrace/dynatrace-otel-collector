@@ -1,4 +1,4 @@
-# Reduced GoReleaser config for the one-off v0.62.0-ottl-allowNil-off patch release.
+# Reduced GoReleaser config for the one-off v0.62.0-ottl-allownil-off patch release.
 # Builds linux/amd64 only. No container images, no nfpm packages.
 version: 2
 before:

@@ -1,10 +1,10 @@
-name: Release (ottl-allowNil-off patch)
+name: Release (ottl-allownil-off patch)
 
 on:
   push:
     # one-off patch release, only this exact tag
     tags:
-      - 'v0.62.0-ottl-allowNil-off'
+      - 'v0.62.0-ottl-allownil-off'
 
 permissions:
   contents: read

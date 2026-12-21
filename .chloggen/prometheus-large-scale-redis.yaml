@@ -1,0 +1,18 @@
+# Use this changelog template to create an entry for release notes.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'
+change_type: enhancement
+
+# The name of the component, or a single word describing the area of concern, (e.g. filelogreceiver)
+component: config_examples/prometheus-large-scale
+
+# A brief description of the change.  Surround your text with quotes ("") if it needs to start with a backtick (`).
+note: Add a Redis `PodMonitor` template to the prometheus-large-scale example
+
+# Mandatory: One or more tracking issues related to the change. You can use the PR number here if no issue exists.
+issues: []
+
+# (Optional) One or more lines of additional information to render under the main note.
+# These lines will be padded with 2 spaces and then appended to the output.
+# If your change doesn't have a meaningful explanation, write a single line here.
+subtext: Redis doesn't serve Prometheus metrics itself; the template scrapes a redis_exporter sidecar.

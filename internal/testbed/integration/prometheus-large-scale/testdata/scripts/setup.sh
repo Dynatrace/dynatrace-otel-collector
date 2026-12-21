@@ -39,6 +39,8 @@ fi
 
 # --- namespaces -----------------------------------------------------------
 kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
+# Workload namespaces: the technology monitors below are created there.
+kubectl create namespace redis --dry-run=client -o yaml | kubectl apply -f -
 
 # --- Prometheus Operator CRDs (needed for ScrapeConfig / TA) ---------------
 echo "Installing Prometheus Operator CRDs..."
@@ -81,6 +83,12 @@ ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
 MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-proxy \
     envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
     < "${MONITOR_DIR}/podmonitor-kube-proxy.yaml" | kubectl apply -f -
+
+# Redis with a redis_exporter sidecar is deployed below (see "Redis").
+MONITOR_NAME=redis-monitor NAMESPACE=redis POD_SELECTOR_KEY=app.kubernetes.io/name POD_SELECTOR_VALUE=redis \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+    < "${MONITOR_DIR}/podmonitor-redis.yaml" | kubectl apply -f -
 
 # --- Helm repos ------------------------------------------------------------
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
@@ -140,6 +148,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "Deploying avalanche..."
 kubectl apply -f "${SCRIPT_DIR}/../avalanche.yaml"
 kubectl rollout status deployment/avalanche -n avalanche --timeout=120s
+
+# --- Redis -----------------------------------------------------------------
+# Single small Redis with a redis_exporter sidecar on the named port "metrics".
+echo "Deploying Redis..."
+kubectl apply -f "${SCRIPT_DIR}/../redis.yaml"
+kubectl rollout status deployment/redis -n redis --timeout=120s
 
 # --- Prime event-driven metrics to prevent flaky test assertions -----------
 # Several self-monitoring metrics are delta monotonic counters that the OTEL SDK

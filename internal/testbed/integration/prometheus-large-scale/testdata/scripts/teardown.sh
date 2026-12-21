@@ -17,6 +17,9 @@ helm uninstall dtp-allocator --namespace "${NAMESPACE}" 2>/dev/null || true
 kubectl delete podmonitor coredns-monitor -n kube-system --ignore-not-found 2>/dev/null || true
 kubectl delete podmonitor kube-proxy-monitor -n kube-system --ignore-not-found 2>/dev/null || true
 
+# Delete the Redis namespace (removes Redis and its monitor)
+kubectl delete namespace redis --ignore-not-found --wait=false 2>/dev/null || true
+
 # Delete avalanche namespace (removes all avalanche resources)
 kubectl delete namespace avalanche --ignore-not-found --wait=false 2>/dev/null || true
 

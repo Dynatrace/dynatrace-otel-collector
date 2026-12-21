@@ -1,0 +1,86 @@
+---
+# PodMonitor template for Redis.
+# Replace every ${...} placeholder before applying, e.g. with envsubst (see ../README.md).
+#
+# Redis doesn't serve Prometheus metrics itself. The template scrapes a redis_exporter
+# (https://github.com/oliver006/redis_exporter) that runs as a sidecar in each Redis pod.
+#
+# ${MONITOR_NAME}        Name of this PodMonitor, e.g. "redis-monitor".
+# ${NAMESPACE}           Namespace of the Redis pods, e.g. "redis". The monitor is created
+#                        there and only selects pods in that namespace.
+# ${POD_SELECTOR_KEY}    Key and value of one label that selects the Redis pods, taken from
+# ${POD_SELECTOR_VALUE}  the pod template labels of the Redis Deployment/StatefulSet. Pick a
+#                        label that doesn't change between versions, e.g. "app.kubernetes.io/name"
+#                        and "redis".
+# ${ENDPOINT_PORT_NAME}  Name of the redis_exporter container port, e.g. "metrics" (port 9121
+#                        by default). Port numbers are not accepted.
+# ${ENDPOINT_PATH}       Path of the metrics endpoint, usually "/metrics".
+# ${ENDPOINT_SCHEME}     "http" or "https", usually "http".
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "${MONITOR_NAME}"
+  namespace: "${NAMESPACE}"
+  labels:
+    prometheus.dynatrace.com: "true"
+spec:
+  selector:
+    matchLabels:
+      "${POD_SELECTOR_KEY}": "${POD_SELECTOR_VALUE}"
+  namespaceSelector:
+    matchNames: ["${NAMESPACE}"]
+  podMetricsEndpoints:
+    - port: "${ENDPOINT_PORT_NAME}"
+      path: "${ENDPOINT_PATH}"
+      scheme: "${ENDPOINT_SCHEME}"
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          action: keep
+          # One metric name per line - every line except the last must end with "|\".
+          regex: "\
+            ^(redis_instance_info|\
+            redis_up|\
+            redis_uptime_in_seconds|\
+            redis_memory_used_bytes|\
+            redis_memory_max_bytes|\
+            redis_mem_fragmentation_ratio|\
+            redis_total_system_memory_bytes|\
+            redis_evicted_keys_total|\
+            redis_connected_clients|\
+            redis_blocked_clients|\
+            redis_config_maxclients|\
+            redis_rejected_connections_total|\
+            redis_keyspace_hits_total|\
+            redis_keyspace_misses_total|\
+            redis_db_keys|\
+            redis_expired_keys_total|\
+            redis_commands_processed_total|\
+            redis_commands_total|\
+            redis_commands_duration_seconds_total|\
+            redis_commands_latencies_usec(_bucket|_sum|_count)?|\
+            redis_commands_failed_calls_total|\
+            redis_commands_rejected_calls_total|\
+            redis_slowlog_length|\
+            redis_cpu_user_main_thread_seconds_total|\
+            redis_cpu_sys_main_thread_seconds_total|\
+            redis_net_input_bytes_total|\
+            redis_net_output_bytes_total|\
+            redis_rdb_last_bgsave_status|\
+            redis_aof_last_bgrewrite_status|\
+            redis_aof_last_write_status|\
+            redis_aof_delayed_fsync|\
+            redis_latest_fork_seconds|\
+            redis_connected_slaves|\
+            redis_connected_slave_lag_seconds|\
+            redis_master_link_up|\
+            redis_replica_resyncs_full|\
+            redis_replica_partial_resync_denied|\
+            redis_cluster_state|\
+            redis_cluster_slots_fail|\
+            redis_cluster_slots_pfail|\
+            redis_sentinel_master_ckquorum_status|\
+            redis_sentinel_master_ok_sentinels|\
+            redis_sentinel_master_sentinels|\
+            redis_sentinel_master_ok_slaves|\
+            redis_sentinel_master_slaves|\
+            redis_sentinel_tilt)$"

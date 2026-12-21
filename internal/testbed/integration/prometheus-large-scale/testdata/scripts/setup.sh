@@ -10,8 +10,6 @@ CONTAINER_REGISTRY="${CONTAINER_REGISTRY:-}"
 CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd)/config_examples/prometheus-large-scale}"
 HELM_OVERRIDE_DIR="${HELM_OVERRIDE_DIR:-}"
 CLUSTER_NAME="${CLUSTER_NAME:-prometheus-large-scale-test}"
-CERT_MANAGER_NAMESPACE="cert-manager"
-CERT_MANAGER_VERSION="v1.21.3"
 
 COLLECTOR_IMAGE="${CONTAINER_REGISTRY}dynatrace-otel-collector"
 COLLECTOR_TAG="e2e-test"
@@ -41,8 +39,6 @@ fi
 
 # --- namespaces -----------------------------------------------------------
 kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
-# cert-manager must exist before its monitors are applied.
-kubectl create namespace "${CERT_MANAGER_NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
 
 # --- Prometheus Operator CRDs (needed for ScrapeConfig / TA) ---------------
 echo "Installing Prometheus Operator CRDs..."
@@ -68,56 +64,15 @@ sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${CONFIG_DIR}/rbac.yaml" | kubectl apply -
 # --- ScrapeConfig ----------------------------------------------------------
 sed "s|\${NAMESPACE}|${NAMESPACE}|g" "${CONFIG_DIR}/scrapeconfig.yaml" | kubectl apply -f -
 
-# --- Technology PodMonitors/ServiceMonitors --------------------------------
-# The monitor examples are templates. Fill their placeholders with the values
-# for this cluster; ${NAMESPACE} there is the workload's namespace, where the
-# monitor is created. Delete each monitor in teardown.sh.
-MONITOR_DIR="${CONFIG_DIR}/monitor-examples"
-
-# CoreDNS is preinstalled in kind.
-MONITOR_NAME=coredns-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-dns \
-ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
-    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
-    < "${MONITOR_DIR}/podmonitor-coredns.yaml" | kubectl apply -f -
-
-# kube-proxy is preinstalled in kind. The kind cluster config (.github/actions/create-cluster/multi-node.yaml)
-# sets metricsBindAddress to 0.0.0.0:10249, so its metrics are reachable on the pod IP.
-MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-proxy \
-    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
-    < "${MONITOR_DIR}/podmonitor-kube-proxy.yaml" | kubectl apply -f -
-
-# cert-manager is installed below (see "cert-manager"). Its template holds one
-# PodMonitor per workload; the metrics port is named http-metrics on all three
-# when the chart is installed with prometheus.enabled=true.
-CONTROLLER_MONITOR_NAME=cert-manager-monitor \
-CONTROLLER_POD_SELECTOR_KEY=app.kubernetes.io/name CONTROLLER_POD_SELECTOR_VALUE=cert-manager \
-CONTROLLER_ENDPOINT_PORT_NAME=http-metrics CONTROLLER_ENDPOINT_PATH=/metrics CONTROLLER_ENDPOINT_SCHEME=http \
-WEBHOOK_MONITOR_NAME=cert-manager-webhook-monitor \
-WEBHOOK_POD_SELECTOR_KEY=app.kubernetes.io/name WEBHOOK_POD_SELECTOR_VALUE=webhook \
-WEBHOOK_ENDPOINT_PORT_NAME=http-metrics WEBHOOK_ENDPOINT_PATH=/metrics WEBHOOK_ENDPOINT_SCHEME=http \
-CAINJECTOR_MONITOR_NAME=cert-manager-cainjector-monitor \
-CAINJECTOR_POD_SELECTOR_KEY=app.kubernetes.io/name CAINJECTOR_POD_SELECTOR_VALUE=cainjector \
-CAINJECTOR_ENDPOINT_PORT_NAME=http-metrics CAINJECTOR_ENDPOINT_PATH=/metrics CAINJECTOR_ENDPOINT_SCHEME=http \
-NAMESPACE="${CERT_MANAGER_NAMESPACE}" \
-    envsubst '${NAMESPACE} ${CONTROLLER_MONITOR_NAME} ${CONTROLLER_POD_SELECTOR_KEY} ${CONTROLLER_POD_SELECTOR_VALUE} ${CONTROLLER_ENDPOINT_PORT_NAME} ${CONTROLLER_ENDPOINT_PATH} ${CONTROLLER_ENDPOINT_SCHEME} ${WEBHOOK_MONITOR_NAME} ${WEBHOOK_POD_SELECTOR_KEY} ${WEBHOOK_POD_SELECTOR_VALUE} ${WEBHOOK_ENDPOINT_PORT_NAME} ${WEBHOOK_ENDPOINT_PATH} ${WEBHOOK_ENDPOINT_SCHEME} ${CAINJECTOR_MONITOR_NAME} ${CAINJECTOR_POD_SELECTOR_KEY} ${CAINJECTOR_POD_SELECTOR_VALUE} ${CAINJECTOR_ENDPOINT_PORT_NAME} ${CAINJECTOR_ENDPOINT_PATH} ${CAINJECTOR_ENDPOINT_SCHEME}' \
-    < "${MONITOR_DIR}/podmonitor-cert-manager.yaml" | kubectl apply -f -
+# --- Technologies ----------------------------------------------------------
+# Installs the scraped technologies and creates their monitors from the
+# monitor-examples templates. teardown.sh removes them again.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_DIR="${CONFIG_DIR}" bash "${SCRIPT_DIR}/setup-technologies.sh"
 
 # --- Helm repos ------------------------------------------------------------
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
-helm repo add jetstack https://charts.jetstack.io
 helm repo update
-
-# --- cert-manager ----------------------------------------------------------
-# Workload for the cert-manager monitors above. crds.keep=false lets teardown.sh
-# remove the CRDs with the release.
-echo "Installing cert-manager..."
-helm upgrade --install cert-manager jetstack/cert-manager \
-    --namespace "${CERT_MANAGER_NAMESPACE}" \
-    --version "${CERT_MANAGER_VERSION}" \
-    --set "crds.enabled=true" \
-    --set "crds.keep=false" \
-    --set "prometheus.enabled=true" \
-    --wait --timeout 180s
 
 # --- Target Allocator ------------------------------------------------------
 echo "Installing Target Allocator..."
@@ -169,7 +124,6 @@ helm upgrade --install dtp-scraper open-telemetry/opentelemetry-collector \
     --wait --timeout 180s
 
 # --- avalanche (load generator) — deploy last so system is ready -----------
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 echo "Deploying avalanche..."
 kubectl apply -f "${SCRIPT_DIR}/../avalanche.yaml"
 kubectl rollout status deployment/avalanche -n avalanche --timeout=120s

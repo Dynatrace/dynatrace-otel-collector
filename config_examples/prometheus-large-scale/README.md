@@ -13,6 +13,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 - **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): `PodMonitor` template that scrapes the CoreDNS pods. See [Monitor templates](#monitor-templates).
 - **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. kube-proxy serves metrics on `127.0.0.1:10249` by default; set its `metricsBindAddress` to `0.0.0.0:10249` first, otherwise the targets are down. See [Monitor templates](#monitor-templates).
 - **Redis** (`monitor-examples/podmonitor-redis.yaml`): `PodMonitor` template that scrapes Redis. Redis doesn't serve Prometheus metrics itself: run a [redis_exporter](https://github.com/oliver006/redis_exporter) sidecar in each Redis pod and name its container port (9121 by default). See [Monitor templates](#monitor-templates).
+- **cert-manager** (`monitor-examples/podmonitor-cert-manager.yaml`): three `PodMonitor`s that scrape the cert-manager controller, webhook and cainjector pods. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway and allocator.
 
 | Role | K8s object | Name | Operator name shape |
@@ -48,7 +49,7 @@ helm install dtp-scraper open-telemetry/opentelemetry-collector --namespace "${N
   -f tier1-scraper.values.yaml --set global.clusterName="${CLUSTER_NAME}"
 ```
 
-To scrape a workload, fill in and apply a monitor template, see [Monitor templates](#monitor-templates).
+To scrape a workload, such as CoreDNS or cert-manager, fill in and apply a monitor template, see [Monitor templates](#monitor-templates).
 
 ## Monitor templates
 
@@ -89,6 +90,16 @@ ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
   envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
   < monitor-examples/podmonitor-redis.yaml | kubectl apply -f -
 ```
+The cert-manager template has one `PodMonitor` per workload in a single file. Besides `${NAMESPACE}`, each workload has its own placeholders, prefixed with `CONTROLLER_`, `WEBHOOK_` or `CAINJECTOR_`. They mean the same as the CoreDNS placeholders of the same name:
+
+| Placeholder | Meaning | cert-manager default (controller / webhook / cainjector) |
+|---|---|---|
+| `${CONTROLLER_MONITOR_NAME}`, `${WEBHOOK_MONITOR_NAME}`, `${CAINJECTOR_MONITOR_NAME}` | Name of the monitor resource | `cert-manager-monitor` / `cert-manager-webhook-monitor` / `cert-manager-cainjector-monitor` |
+| `${CONTROLLER_POD_SELECTOR_KEY}`, `${WEBHOOK_POD_SELECTOR_KEY}`, `${CAINJECTOR_POD_SELECTOR_KEY}` | Key of a label that selects the workload's pods | `app.kubernetes.io/name` for all three |
+| `${CONTROLLER_POD_SELECTOR_VALUE}`, `${WEBHOOK_POD_SELECTOR_VALUE}`, `${CAINJECTOR_POD_SELECTOR_VALUE}` | Value of that label | `cert-manager` / `webhook` / `cainjector` |
+| `${CONTROLLER_ENDPOINT_PORT_NAME}`, `${WEBHOOK_ENDPOINT_PORT_NAME}`, `${CAINJECTOR_ENDPOINT_PORT_NAME}` | Name of the container port that serves the metrics. The Helm chart names it only with `prometheus.enabled=true` | `http-metrics` for all three |
+| `${CONTROLLER_ENDPOINT_PATH}`, `${WEBHOOK_ENDPOINT_PATH}`, `${CAINJECTOR_ENDPOINT_PATH}` | Metrics path | `/metrics` for all three |
+| `${CONTROLLER_ENDPOINT_SCHEME}`, `${WEBHOOK_ENDPOINT_SCHEME}`, `${CAINJECTOR_ENDPOINT_SCHEME}` | `http` or `https` | `http` for all three |
 
 The Target Allocator picks up monitors in all namespaces that have the label `prometheus.dynatrace.com: "true"`.
 

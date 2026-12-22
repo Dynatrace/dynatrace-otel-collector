@@ -10,6 +10,7 @@ set -euo pipefail
 
 CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd)/config_examples/prometheus-large-scale}"
 CERT_MANAGER_NAMESPACE="cert-manager"
+# renovate: datasource=github-releases depName=cert-manager/cert-manager
 CERT_MANAGER_VERSION="v1.21.3"
 
 # The monitor examples are templates. Fill their placeholders with the values

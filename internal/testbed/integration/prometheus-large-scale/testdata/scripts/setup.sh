@@ -39,8 +39,6 @@ fi
 
 # --- namespaces -----------------------------------------------------------
 kubectl create namespace "${NAMESPACE}" --dry-run=client -o yaml | kubectl apply -f -
-# Workload namespaces: the technology monitors below are created there.
-kubectl create namespace redis --dry-run=client -o yaml | kubectl apply -f -
 
 # --- Prometheus Operator CRDs (needed for ScrapeConfig / TA) ---------------
 echo "Installing Prometheus Operator CRDs..."
@@ -129,12 +127,6 @@ helm upgrade --install dtp-scraper open-telemetry/opentelemetry-collector \
 echo "Deploying avalanche..."
 kubectl apply -f "${SCRIPT_DIR}/../avalanche.yaml"
 kubectl rollout status deployment/avalanche -n avalanche --timeout=120s
-
-# --- Redis -----------------------------------------------------------------
-# Single small Redis with a redis_exporter sidecar on the named port "metrics".
-echo "Deploying Redis..."
-kubectl apply -f "${SCRIPT_DIR}/../redis.yaml"
-kubectl rollout status deployment/redis -n redis --timeout=120s
 
 # --- Prime event-driven metrics to prevent flaky test assertions -----------
 # Several self-monitoring metrics are delta monotonic counters that the OTEL SDK

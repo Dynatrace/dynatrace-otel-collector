@@ -8,6 +8,7 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../.." && pwd)/config_examples/prometheus-large-scale}"
 CERT_MANAGER_NAMESPACE="cert-manager"
 # renovate: datasource=github-releases depName=cert-manager/cert-manager
@@ -33,8 +34,11 @@ MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app P
     < "${MONITOR_DIR}/podmonitor-kube-proxy.yaml" | kubectl apply -f -
 
 # --- Redis -----------------------------------------------------------------
-# Redis is deployed by setup.sh with a redis_exporter sidecar on the named port
-# "metrics"; its monitor lives in the redis namespace, which setup.sh creates.
+# Single small Redis with a redis_exporter sidecar on the named port "metrics".
+# redis.yaml also creates the redis namespace, where the monitor is created.
+echo "Deploying Redis..."
+kubectl apply -f "${SCRIPT_DIR}/../redis.yaml"
+kubectl rollout status deployment/redis -n redis --timeout=120s
 MONITOR_NAME=redis-monitor NAMESPACE=redis POD_SELECTOR_KEY=app.kubernetes.io/name POD_SELECTOR_VALUE=redis \
 ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
     envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \

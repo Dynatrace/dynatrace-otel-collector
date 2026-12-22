@@ -90,6 +90,7 @@ ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
   envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
   < monitor-examples/podmonitor-redis.yaml | kubectl apply -f -
 ```
+
 The cert-manager template has one `PodMonitor` per workload in a single file. Besides `${NAMESPACE}`, each workload has its own placeholders, prefixed with `CONTROLLER_`, `WEBHOOK_` or `CAINJECTOR_`. They mean the same as the CoreDNS placeholders of the same name:
 
 | Placeholder | Meaning | cert-manager default (controller / webhook / cainjector) |

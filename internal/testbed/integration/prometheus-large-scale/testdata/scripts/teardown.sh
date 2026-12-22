@@ -17,9 +17,6 @@ helm uninstall dtp-allocator --namespace "${NAMESPACE}" 2>/dev/null || true
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bash "${SCRIPT_DIR}/teardown-technologies.sh"
 
-# Delete the Redis namespace (removes Redis and its monitor)
-kubectl delete namespace redis --ignore-not-found --wait=false 2>/dev/null || true
-
 # Delete avalanche namespace (removes all avalanche resources)
 kubectl delete namespace avalanche --ignore-not-found --wait=false 2>/dev/null || true
 

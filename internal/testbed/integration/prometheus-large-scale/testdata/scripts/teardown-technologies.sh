@@ -14,7 +14,8 @@ kubectl delete podmonitor coredns-monitor -n kube-system --ignore-not-found 2>/d
 kubectl delete podmonitor kube-proxy-monitor -n kube-system --ignore-not-found 2>/dev/null || true
 
 # --- Redis -----------------------------------------------------------------
-# The redis namespace is deleted by teardown.sh, which removes the monitor too.
+kubectl delete podmonitor redis-monitor -n redis --ignore-not-found 2>/dev/null || true
+kubectl delete namespace redis --ignore-not-found --wait=false 2>/dev/null || true
 
 # --- cert-manager ----------------------------------------------------------
 kubectl delete podmonitor cert-manager-monitor cert-manager-webhook-monitor cert-manager-cainjector-monitor \

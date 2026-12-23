@@ -17,6 +17,10 @@ helm uninstall dtp-allocator --namespace "${NAMESPACE}" 2>/dev/null || true
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 bash "${SCRIPT_DIR}/teardown-technologies.sh"
 
+# Uninstall Ingress-NGINX and delete its namespace (also removes its monitor)
+helm uninstall ingress-nginx --namespace ingress-nginx 2>/dev/null || true
+kubectl delete namespace ingress-nginx --ignore-not-found --wait=false 2>/dev/null || true
+
 # Delete avalanche namespace (removes all avalanche resources)
 kubectl delete namespace avalanche --ignore-not-found --wait=false 2>/dev/null || true
 

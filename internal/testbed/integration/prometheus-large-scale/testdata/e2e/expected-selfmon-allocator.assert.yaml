@@ -59,6 +59,8 @@ resources:
                 - attributes:
                     job.name: podMonitor/kube-system/kube-proxy-monitor/0
                 - attributes:
+                    job.name: podMonitor/redis/redis-monitor/0
+                - attributes:
                     job.name: podMonitor/cert-manager/cert-manager-monitor/0
                 - attributes:
                     job.name: podMonitor/cert-manager/cert-manager-webhook-monitor/0
@@ -76,6 +78,8 @@ resources:
                     job.name: podMonitor/kube-system/coredns-monitor/0
                 - attributes:
                     job.name: podMonitor/kube-system/kube-proxy-monitor/0
+                - attributes:
+                    job.name: podMonitor/redis/redis-monitor/0
                 - attributes:
                     job.name: podMonitor/cert-manager/cert-manager-monitor/0
                 - attributes:

@@ -12,6 +12,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 - **ScrapeConfig** (`scrapeconfig.yaml`): example Prometheus Operator `ScrapeConfig` CR consumed by the Target Allocator.
 - **CoreDNS** (`monitor-examples/podmonitor-coredns.yaml`): `PodMonitor` template that scrapes the CoreDNS pods. See [Monitor templates](#monitor-templates).
 - **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. kube-proxy serves metrics on `127.0.0.1:10249` by default; set its `metricsBindAddress` to `0.0.0.0:10249` first, otherwise the targets are down. See [Monitor templates](#monitor-templates).
+- **Redis** (`monitor-examples/podmonitor-redis.yaml`): `PodMonitor` template that scrapes Redis. Redis doesn't serve Prometheus metrics itself: run a [redis_exporter](https://github.com/oliver006/redis_exporter) sidecar in each Redis pod and name its container port (9121 by default). See [Monitor templates](#monitor-templates).
 - **cert-manager** (`monitor-examples/podmonitor-cert-manager.yaml`): three `PodMonitor`s that scrape the cert-manager controller, webhook and cainjector pods. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway and allocator.
 
@@ -79,6 +80,15 @@ For kube-proxy:
 MONITOR_NAME=kube-proxy-monitor NAMESPACE=kube-system POD_SELECTOR_KEY=k8s-app POD_SELECTOR_VALUE=kube-proxy \
   envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE}' \
   < monitor-examples/podmonitor-kube-proxy.yaml | kubectl apply -f -
+```
+
+For Redis, with a redis_exporter sidecar whose container port is named `metrics`:
+
+```sh
+MONITOR_NAME=redis-monitor NAMESPACE=redis POD_SELECTOR_KEY=app.kubernetes.io/name POD_SELECTOR_VALUE=redis \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+  envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+  < monitor-examples/podmonitor-redis.yaml | kubectl apply -f -
 ```
 
 The cert-manager template has one `PodMonitor` per workload in a single file. Besides `${NAMESPACE}`, each workload has its own placeholders, prefixed with `CONTROLLER_`, `WEBHOOK_` or `CAINJECTOR_`. They mean the same as the CoreDNS placeholders of the same name:

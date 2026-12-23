@@ -30,6 +30,7 @@ type technology struct {
 var technologies = []technology{
 	{name: "coredns", metrics: []string{"coredns_build_info"}},
 	{name: "kube-proxy", metrics: []string{"kubeproxy_sync_proxy_rules_last_timestamp_seconds"}},
+	{name: "redis", metrics: []string{"redis_instance_info"}},
 	{name: "cert-manager", metrics: []string{
 		"certmanager_clock_time_seconds_gauge",      // controller
 		"controller_runtime_webhook_requests_total", // webhook

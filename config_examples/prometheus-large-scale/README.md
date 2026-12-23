@@ -14,6 +14,7 @@ to Dynatrace. No separate self-monitoring collector is needed.
 - **kube-proxy** (`monitor-examples/podmonitor-kube-proxy.yaml`): `PodMonitor` template that scrapes the kube-proxy pods. kube-proxy serves metrics on `127.0.0.1:10249` by default; set its `metricsBindAddress` to `0.0.0.0:10249` first, otherwise the targets are down. See [Monitor templates](#monitor-templates).
 - **Redis** (`monitor-examples/podmonitor-redis.yaml`): `PodMonitor` template that scrapes Redis. Redis doesn't serve Prometheus metrics itself: run a [redis_exporter](https://github.com/oliver006/redis_exporter) sidecar in each Redis pod and name its container port (9121 by default). See [Monitor templates](#monitor-templates).
 - **cert-manager** (`monitor-examples/podmonitor-cert-manager.yaml`): three `PodMonitor`s that scrape the cert-manager controller, webhook and cainjector pods. See [Monitor templates](#monitor-templates).
+- **Ingress-NGINX** (`monitor-examples/podmonitor-ingress-nginx.yaml`): `PodMonitor` template that scrapes the Ingress-NGINX controller pods. The controller exposes its metrics port only with `controller.metrics.enabled=true` in the Helm chart. See [Monitor templates](#monitor-templates).
 - **RBAC** (`rbac.yaml`): ServiceAccounts + roles for scraper, gateway and allocator.
 
 | Role | K8s object | Name | Operator name shape |

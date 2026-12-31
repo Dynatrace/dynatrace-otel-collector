@@ -36,6 +36,7 @@ var technologies = []technology{
 		"controller_runtime_webhook_requests_total", // webhook
 		"controller_runtime_reconcile_total",        // cainjector
 	}},
+	{name: "ingress-nginx", metrics: []string{"nginx_ingress_controller_build_info"}},
 }
 
 // testTechnology verifies that the technology's metrics arrive at the gateway sink.

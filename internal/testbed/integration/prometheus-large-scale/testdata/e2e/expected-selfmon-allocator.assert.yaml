@@ -66,6 +66,8 @@ resources:
                     job.name: podMonitor/cert-manager/cert-manager-webhook-monitor/0
                 - attributes:
                     job.name: podMonitor/cert-manager/cert-manager-cainjector-monitor/0
+                - attributes:
+                    job.name: podMonitor/ingress-nginx/ingress-nginx-monitor/0
             - name: opentelemetry_allocator_process_targets_duration_seconds
               type: histogram
               temporality: delta
@@ -86,6 +88,8 @@ resources:
                     job.name: podMonitor/cert-manager/cert-manager-webhook-monitor/0
                 - attributes:
                     job.name: podMonitor/cert-manager/cert-manager-cainjector-monitor/0
+                - attributes:
+                    job.name: podMonitor/ingress-nginx/ingress-nginx-monitor/0
             - name: opentelemetry_allocator_targets_per_collector
               type: gauge
               datapoints:

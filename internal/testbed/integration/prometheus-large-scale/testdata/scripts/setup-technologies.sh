@@ -13,6 +13,8 @@ CONFIG_DIR="${CONFIG_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../..
 CERT_MANAGER_NAMESPACE="cert-manager"
 # renovate: datasource=github-releases depName=cert-manager/cert-manager
 CERT_MANAGER_VERSION="v1.21.3"
+INGRESS_NGINX_NAMESPACE="ingress-nginx"
+INGRESS_NGINX_CHART_VERSION="4.15.1"
 
 # The monitor examples are templates. Fill their placeholders with the values
 # for this cluster; ${NAMESPACE} there is the workload's namespace, where the
@@ -72,3 +74,25 @@ CAINJECTOR_ENDPOINT_PORT_NAME=http-metrics CAINJECTOR_ENDPOINT_PATH=/metrics CAI
 NAMESPACE="${CERT_MANAGER_NAMESPACE}" \
     envsubst '${NAMESPACE} ${CONTROLLER_MONITOR_NAME} ${CONTROLLER_POD_SELECTOR_KEY} ${CONTROLLER_POD_SELECTOR_VALUE} ${CONTROLLER_ENDPOINT_PORT_NAME} ${CONTROLLER_ENDPOINT_PATH} ${CONTROLLER_ENDPOINT_SCHEME} ${WEBHOOK_MONITOR_NAME} ${WEBHOOK_POD_SELECTOR_KEY} ${WEBHOOK_POD_SELECTOR_VALUE} ${WEBHOOK_ENDPOINT_PORT_NAME} ${WEBHOOK_ENDPOINT_PATH} ${WEBHOOK_ENDPOINT_SCHEME} ${CAINJECTOR_MONITOR_NAME} ${CAINJECTOR_POD_SELECTOR_KEY} ${CAINJECTOR_POD_SELECTOR_VALUE} ${CAINJECTOR_ENDPOINT_PORT_NAME} ${CAINJECTOR_ENDPOINT_PATH} ${CAINJECTOR_ENDPOINT_SCHEME}' \
     < "${MONITOR_DIR}/podmonitor-cert-manager.yaml" | kubectl apply -f -
+
+# --- Ingress-NGINX ---------------------------------------------------------
+# Single small controller with its metrics port ("metrics", 10254) enabled.
+# ClusterIP, because kind has no LoadBalancer; no admission webhook, to skip
+# its certificate jobs.
+echo "Installing Ingress-NGINX..."
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm repo update ingress-nginx
+helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
+    --namespace "${INGRESS_NGINX_NAMESPACE}" \
+    --create-namespace \
+    --version "${INGRESS_NGINX_CHART_VERSION}" \
+    --set "controller.replicaCount=1" \
+    --set "controller.metrics.enabled=true" \
+    --set "controller.service.type=ClusterIP" \
+    --set "controller.admissionWebhooks.enabled=false" \
+    --wait --timeout 180s
+MONITOR_NAME=ingress-nginx-monitor NAMESPACE="${INGRESS_NGINX_NAMESPACE}" \
+POD_SELECTOR_KEY=app.kubernetes.io/name POD_SELECTOR_VALUE=ingress-nginx \
+ENDPOINT_PORT_NAME=metrics ENDPOINT_PATH=/metrics ENDPOINT_SCHEME=http \
+    envsubst '${MONITOR_NAME} ${NAMESPACE} ${POD_SELECTOR_KEY} ${POD_SELECTOR_VALUE} ${ENDPOINT_PORT_NAME} ${ENDPOINT_PATH} ${ENDPOINT_SCHEME}' \
+    < "${MONITOR_DIR}/podmonitor-ingress-nginx.yaml" | kubectl apply -f -
